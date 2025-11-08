@@ -1,211 +1,287 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Fun Visualizations</title>
-<style>
-  body {
-    font-family: Arial, sans-serif;
-    text-align: center;
-    background: #111;
-    color: #eee;
-  }
-  #canvas {
-    background: #222;
-    display: block;
-    margin: 20px auto;
-    border: 2px solid #555;
-  }
-  button {
-    padding: 10px 20px;
-    font-size: 18px;
-    cursor: pointer;
-    background: #0f6;
-    border: none;
-    border-radius: 5px;
-    color: #111;
-    margin-top: 10px;
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Fun Visualizations</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f0f4f8;
+      padding: 20px;
+    }
+    h1 {
+      color: #333;
+    }
+    button {
+      padding: 12px 24px;
+      font-size: 18px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-bottom: 30px;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+    .visualization {
+      position: relative;
+      width: 400px;
+      height: 200px;
+      margin: 30px auto;
+      border: 1px solid #ccc;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
 </head>
 <body>
 
-<h1>Fun Visualizations</h1>
+  <h1>🎉 Fun Visualizations 🎉</h1>
+  <button id="startBtn">Start Visualizations</button>
 
-<canvas id="canvas" width="600" height="400"></canvas>
-<br />
-<button id="startBtn">Start Visualizations</button>
+  <div class="visualization">
+    <canvas id="canvas1" width="400" height="200"></canvas>
+  </div>
 
-<script>
-  const canvas = document.getElementById("canvas");
-  const ctx = canvas.getContext("2d");
-  const width = canvas.width;
-  const height = canvas.height;
+  <div class="visualization">
+    <canvas id="canvas2" width="400" height="200"></canvas>
+  </div>
 
-  let animationId, currentVis = 0;
-  const visDuration = 6000; // 6 seconds per visualization
-  
-  // Visualization 1: Colorful Moving Circles
-  function visualization1(timestamp) {
-    ctx.clearRect(0, 0, width, height);
-    const time = timestamp / 1000;
-    for (let i = 0; i < 10; i++) {
-      const x = (width / 10) * i + 30 + 50 * Math.sin(time + i);
-      const y = height / 2 + 50 * Math.cos(time * 2 + i);
-      const radius = 15;
-      const r = Math.floor(128 + 127 * Math.sin(i + time));
-      const g = Math.floor(128 + 127 * Math.sin(i * 1.3 + time));
-      const b = Math.floor(128 + 127 * Math.cos(i * 0.7 + time));
-      ctx.fillStyle = `rgb(${r},${g},${b})`;
-      ctx.beginPath();
-      ctx.arc(x, y, radius, 0, 2 * Math.PI);
-      ctx.fill();
+  <div class="visualization">
+    <canvas id="canvas3" width="400" height="200"></canvas>
+  </div>
+
+  <div class="visualization">
+    <canvas id="canvas4" width="400" height="200"></canvas>
+  </div>
+
+  <div class="visualization">
+    <canvas id="canvas5" width="400" height="200"></canvas>
+  </div>
+
+  <script>
+    // Get button and canvases
+    const startBtn = document.getElementById('startBtn');
+    const canvases = [
+      document.getElementById('canvas1'),
+      document.getElementById('canvas2'),
+      document.getElementById('canvas3'),
+      document.getElementById('canvas4'),
+      document.getElementById('canvas5')
+    ];
+    const ctxs = canvases.map(canvas => canvas.getContext('2d'));
+
+    let running = false;
+    let animationIds = [];
+
+    // Function to clear a canvas
+    function clearCanvas(ctx, width, height) {
+      ctx.clearRect(0, 0, width, height);
     }
-  }
 
-  // Visualization 2: Rotating Squares
-  function visualization2(timestamp) {
-    ctx.clearRect(0, 0, width, height);
-    const time = timestamp / 1000;
-    const centerX = width / 2;
-    const centerY = height / 2;
-    for(let i = 0; i < 8; i++) {
-      ctx.save();
-      const angle = time + i * (Math.PI / 4);
-      ctx.translate(centerX, centerY);
-      ctx.rotate(angle);
-      ctx.fillStyle = `hsl(${i * 45}, 80%, 60%)`;
-      ctx.fillRect(50, -15, 30, 30);
-      ctx.restore();
-    }
-  }
+    // Visualization 1: Bouncing Ball
+    function bounceBall(ctx) {
+      let x = 50;
+      let y = 100;
+      let dx = 3;
+      let dy = 2;
+      const radius = 20;
 
-  // Visualization 3: Rising Bubbles
-  function visualization3(timestamp) {
-    ctx.clearRect(0, 0, width, height);
-    const time = timestamp / 1000;
-    if (!visualization3.bubbles) {
-      visualization3.bubbles = [];
-      for(let i = 0; i < 40; i++) {
-        visualization3.bubbles.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          radius: 5 + 10 * Math.random(),
-          speed: 20 + 20 * Math.random(),
-          alpha: 0.2 + 0.8 * Math.random()
-        });
+      function animate() {
+        clearCanvas(ctx, ctx.canvas.width, ctx.canvas.height);
+
+        // Draw ball
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = '#FF5733';
+        ctx.fill();
+        ctx.closePath();
+
+        // Update position
+        x += dx;
+        y += dy;
+
+        // Wall collision
+        if (x + radius > ctx.canvas.width || x - radius < 0) {
+          dx = -dx;
+        }
+        if (y + radius > ctx.canvas.height || y - radius < 0) {
+          dy = -dy;
+        }
+
+        animationIds[0] = requestAnimationFrame(animate);
       }
-    }
-    for (const b of visualization3.bubbles) {
-      b.y -= b.speed * 0.016;
-      if(b.y + b.radius < 0) b.y = height + b.radius;
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, b.radius, 0, 2 * Math.PI);
-      ctx.fillStyle = `rgba(173, 216, 230, ${b.alpha})`;
-      ctx.fill();
-    }
-  }
 
-  // Visualization 4: Sin Wave Lines
-  function visualization4(timestamp) {
-    ctx.clearRect(0, 0, width, height);
-    const time = timestamp / 1000;
-    ctx.lineWidth = 3;
-    for(let i = 0; i < 5; i++) {
-      ctx.beginPath();
-      const offset = (height / 6) * (i+1);
-      ctx.strokeStyle = `hsl(${(time * 100 + i*60) % 360}, 90%, 70%)`;
-      for(let x = 0; x <= width; x += 5) {
-        const y = offset + 30 * Math.sin((x * 0.02) + time * (1 + i*0.2));
-        if(x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-    }
-  }
-
-  // Visualization 5: Starfield
-  function visualization5(timestamp) {
-    const time = timestamp / 1000;
-    if (!visualization5.stars) {
-      visualization5.stars = [];
-      for(let i = 0; i < 200; i++) {
-        visualization5.stars.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          z: Math.random() * width,
-        });
-      }
-    }
-    ctx.fillStyle = "black";
-    ctx.fillRect(0,0,width,height);
-    const cx = width / 2, cy = height / 2;
-    const speed = 200;
-    ctx.fillStyle = "white";
-    for (const star of visualization5.stars) {
-      star.z -= speed * 0.016;
-      if (star.z <= 0) star.z = width;
-      const sx = cx + (star.x - cx) * (width / star.z);
-      const sy = cy + (star.y - cy) * (width / star.z);
-      if (sx < 0 || sx >= width || sy < 0 || sy >= height) continue;
-      const size = (1 - star.z / width) * 3;
-      ctx.beginPath();
-      ctx.arc(sx, sy, size, 0, 2 * Math.PI);
-      ctx.fill();
-    }
-  }
-
-  // Clear stored state on stop
-  function resetVisualizations() {
-    visualization3.bubbles = null;
-    visualization5.stars = null;
-  }
-
-  // Array of visualization funcs
-  const visualizations = [
-    visualization1,
-    visualization2,
-    visualization3,
-    visualization4,
-    visualization5,
-  ];
-
-  let visStartTime = 0;
-
-  function animate(timestamp) {
-    if (!visStartTime) visStartTime = timestamp;
-    const elapsed = timestamp - visStartTime;
-
-    // Clear before drawing new frame
-    ctx.clearRect(0, 0, width, height);
-
-    // Draw current visualization
-    visualizations[currentVis](timestamp);
-
-    // If duration passed switch to next visualization
-    if (elapsed > visDuration) {
-      currentVis = (currentVis + 1) % visualizations.length;
-      visStartTime = timestamp;
-      resetVisualizations();
-    }
-
-    animationId = requestAnimationFrame(animate);
-  }
-
-  // Handle button click: start animations
-  const btn = document.getElementById("startBtn");
-  btn.addEventListener("click", () => {
-    if (!animationId) {
-      visStartTime = 0;
-      currentVis = 0;
-      resetVisualizations();
       animate();
-      btn.textContent = "Running...";
-      btn.disabled = true;
     }
-  });
-</script>
 
+    // Visualization 2: Rotating Squares
+    function rotatingSquares(ctx) {
+      let angle = 0;
+
+      function animate() {
+        clearCanvas(ctx, ctx.canvas.width, ctx.canvas.height);
+
+        const size = 40;
+        const centerX = ctx.canvas.width / 2;
+        const centerY = ctx.canvas.height / 2;
+
+        ctx.save();
+        ctx.translate(centerX, centerY);
+        ctx.rotate(angle);
+
+        // Draw four squares
+        for (let i = 0; i < 4; i++) {
+          ctx.save();
+          ctx.rotate(Math.PI / 2 * i);
+          ctx.fillStyle = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFBE0B'][i];
+          ctx.fillRect(0, -size, size, size);
+          ctx.restore();
+        }
+
+        ctx.restore();
+
+        angle += 0.03;
+        animationIds[1] = requestAnimationFrame(animate);
+      }
+
+      animate();
+    }
+
+    // Visualization 3: Moving Waves
+    function movingWaves(ctx) {
+      let time = 0;
+
+      function animate() {
+        clearCanvas(ctx, ctx.canvas.width, ctx.canvas.height);
+
+        const height = ctx.canvas.height;
+        const width = ctx.canvas.width;
+
+        ctx.beginPath();
+        ctx.moveTo(0, height / 2);
+
+        for (let x = 0; x <= width; x++) {
+          const y = height / 2 + Math.sin(x / 30 + time) * 30;
+          ctx.lineTo(x, y);
+        }
+
+        ctx.lineTo(width, height);
+        ctx.lineTo(0, height);
+        ctx.closePath();
+
+        ctx.fillStyle = '#6a5acd';
+        ctx.fill();
+
+        time += 0.05;
+        animationIds[2] = requestAnimationFrame(animate);
+      }
+
+      animate();
+    }
+
+    // Visualization 4: Colored Circles Pulsing
+    function pulsingCircles(ctx) {
+      let radius = 20;
+      let growing = true;
+      let colors = ['#FF5252', '#FFD740', '#40C4FF', '#69F0AE', '#FF4081'];
+
+      function animate() {
+        clearCanvas(ctx, ctx.canvas.width, ctx.canvas.height);
+        const centerX = ctx.canvas.width / 2;
+        const centerY = ctx.canvas.height / 2;
+
+        colors.forEach((color, idx) => {
+          const offset = idx * 20;
+          const r = radius + Math.sin(Date.now() / 500 + idx) * 10;
+          ctx.beginPath();
+          ctx.arc(centerX + offset, centerY, r, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+        });
+
+        if (growing) {
+          radius += 0.5;
+          if (radius > 40) growing = false;
+        } else {
+          radius -= 0.5;
+          if (radius < 20) growing = true;
+        }
+
+        animationIds[3] = requestAnimationFrame(animate);
+      }
+
+      animate();
+    }
+
+    // Visualization 5: Random Particles
+    function randomParticles(ctx) {
+      const particles = [];
+      const particleCount = 50;
+
+      // Create particles
+      for (let i = 0; i < particleCount; i++) {
+        particles.push({
+          x: Math.random() * ctx.canvas.width,
+          y: Math.random() * ctx.canvas.height,
+          radius: Math.random() * 4 + 2,
+          color: `hsl(${Math.random() * 360}, 80%, 60%)`,
+          vx: (Math.random() - 0.5) * 3,
+          vy: (Math.random() - 0.5) * 3
+        });
+      }
+
+      function animate() {
+        clearCanvas(ctx, ctx.canvas.width, ctx.canvas.height);
+
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+
+          // Bounce off edges
+          if (p.x < 0 || p.x > ctx.canvas.width) p.vx = -p.vx;
+          if (p.y < 0 || p.y > ctx.canvas.height) p.vy = -p.vy;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+        });
+
+        animationIds[4] = requestAnimationFrame(animate);
+      }
+
+      animate();
+    }
+
+    // Start all visualizations when button is clicked
+    startBtn.addEventListener('click', function () {
+      if (running) {
+        // Stop animations
+        animationIds.forEach(id => cancelAnimationFrame(id));
+        startBtn.textContent = "Start Visualizations";
+        running = false;
+      } else {
+        // Start animations
+        bounceBall(ctxs[0]);
+        rotatingSquares(ctxs[1]);
+        movingWaves(ctxs[2]);
+        pulsingCircles(ctxs[3]);
+        randomParticles(ctxs[4]);
+        startBtn.textContent = "Stop Visualizations";
+        running = true;
+      }
+    });
+  </script>
 </body>
 </html>
